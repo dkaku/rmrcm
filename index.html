@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sort Drop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- START SCREEN -->
+    <div id="screen-start" class="screen active">
+      <div class="start-bg-grid"></div>
+      <div class="start-content">
+        <div class="logo-mark">▼</div>
+        <h1 class="game-title">SORT<br/><span>DROP</span></h1>
+        <p class="game-subtitle">Catch the right words.<br/>Drop them in the right bin.</p>
+        <div class="rules-card">
+          <div class="rule"><span class="rule-icon green-text">✓</span> Correct bucket → <strong>+1</strong></div>
+          <div class="rule"><span class="rule-icon red-text">✗</span> Wrong bucket → <strong>−1</strong></div>
+          <div class="rule"><span class="rule-icon">↓</span> Missed ball → <strong>−1</strong></div>
+          <div class="divider"></div>
+          <div class="rule win-rule">Reach <strong>8</strong> to WIN</div>
+          <div class="rule lose-rule">Reach <strong>−3</strong> and LOSE</div>
+        </div>
+        <button id="btn-start" class="btn-primary">START GAME</button>
+        <button id="btn-how" class="btn-secondary">HOW TO PLAY</button>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+      <div id="hud">
+        <div id="score-display">
+          <span class="hud-label">SCORE</span>
+          <span id="score-value">0</span>
+        </div>
+        <div id="score-bar-wrap">
+          <div id="score-bar-inner">
+            <div id="score-bar-fill"></div>
+            <div id="score-bar-marker"></div>
+          </div>
+        </div>
+        <button id="btn-pause" title="Pause">⏸</button>
+      </div>
+
+      <div id="arena">
+        <canvas id="game-canvas"></canvas>
+        <!-- Floating particles injected here by JS -->
+      </div>
+
+      <div id="bins-area">
+        <div id="base">
+          <div id="bin-left" class="bin" data-bin="left">
+            <div class="bin-label" id="bin-left-label">—</div>
+            <div class="bin-box">
+              <div class="bin-back"></div>
+              <div class="bin-left-wall"></div>
+              <div class="bin-right-wall"></div>
+              <div class="bin-floor"></div>
+            </div>
+
+            <div class="bin-splash" id="splash-left"></div>
+          </div>
+
+          <div id="bin-right" class="bin" data-bin="right">
+            <div class="bin-label" id="bin-right-label">—</div>
+            <div class="bin-box">
+              <div class="bin-back"></div>
+              <div class="bin-left-wall"></div>
+              <div class="bin-right-wall"></div>
+              <div class="bin-floor"></div>
+            </div>            
+            <div class="bin-splash" id="splash-right"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drag indicator -->
+      <div id="drag-hint" class="drag-hint hidden">← Drag ball to bin →</div>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="screen-pause" class="screen overlay-screen">
+      <div class="overlay-card">
+        <h2>PAUSED</h2>
+        <button id="btn-resume" class="btn-primary">RESUME</button>
+        <button id="btn-quit" class="btn-secondary">QUIT</button>
+      </div>
+    </div>
+
+    <!-- WIN SCREEN -->
+    <div id="screen-win" class="screen overlay-screen">
+      <div class="confetti-container" id="confetti-container"></div>
+      <div class="overlay-card win-card">
+        <div class="result-icon">🏆</div>
+        <h2 class="win-title">YOU WIN!</h2>
+        <p class="result-score">Final Score: <span id="win-score">0</span></p>
+        <div class="firework-burst" id="fw1"></div>
+        <div class="firework-burst" id="fw2"></div>
+        <button id="btn-play-again-win" class="btn-primary">PLAY AGAIN</button>
+        <button id="btn-menu-win" class="btn-secondary">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- LOSE SCREEN -->
+    <div id="screen-lose" class="screen overlay-screen">
+      <div class="overlay-card lose-card">
+        <div class="result-icon shake-icon">💀</div>
+        <h2 class="lose-title">GAME OVER</h2>
+        <p class="result-score">Final Score: <span id="lose-score">0</span></p>
+        <button id="btn-play-again-lose" class="btn-primary">TRY AGAIN</button>
+        <button id="btn-menu-lose" class="btn-secondary">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast hidden"></div>
+
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
