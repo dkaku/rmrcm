@@ -27,6 +27,10 @@ export class UIManager {
     this.winScoreEl  = document.getElementById('win-score');
     this.loseScoreEl = document.getElementById('lose-score');
 
+    // Characters
+    this.characterBoy  = document.getElementById('character-boy');
+    this.characterGirl = document.getElementById('character-girl');
+
     // Toast
     this._toastTimer = null;
 
@@ -57,6 +61,14 @@ export class UIManager {
 
     // Reset HUD
     this.updateScore(0);
+
+    // Reset character positions to starting state
+    if (this.characterBoy && this.characterGirl) {
+      this.characterBoy.style.left = '0%';
+      this.characterGirl.style.right = '0%';
+      this.characterBoy.src = 'assets/boy_positive.png';
+      this.characterGirl.src = 'assets/girl_positive.png';
+    }
 
     // Add combo + speed elements if not present
     if (!this.comboEl) {
@@ -100,6 +112,9 @@ export class UIManager {
     if (score > 0)      this.scoreValue.style.color = 'var(--clr-green)';
     else if (score < 0) this.scoreValue.style.color = 'var(--clr-red)';
     else                this.scoreValue.style.color = 'var(--clr-text)';
+
+    // Update character positions based on score
+    this._updateCharacterPositions(score);
 
     // Combo tracking
     if (delta !== undefined) {
@@ -176,6 +191,57 @@ export class UIManager {
     this.comboEl.classList.add('active');
   }
 
+  // ── Character Movement ────────────────────────────────────────────
+
+  _updateCharacterPositions(score) {
+    if (!this.characterBoy || !this.characterGirl) return;
+
+    // Calculate position based on score
+    // Score range: scoreToLose (-3) to scoreToWin (8) = 11 points total
+    // At score 0: characters are far apart
+    // At max positive (8): characters are close together
+    // At max negative (-3): characters are far apart
+
+    const min = CFG.scoreToLose;    // -3
+    const max = CFG.scoreToWin;      // 8
+    const range = max - min;         // 11
+
+    // Normalize score to 0-1 range, where:
+    // 0 = max negative (far apart)
+    // 0.5 = neutral (medium distance)
+    // 1 = max positive (close together)
+    const normalizedScore = (score - min) / range; // 0 to 1
+
+    // Define movement range for characters
+    // Boy moves from left (0%) toward center
+    // Girl moves from right (100%) toward center
+    const maxSeparation = 42; // Maximum distance from their respective sides (%)
+    const minSeparation = 5;  // Minimum distance when they're closest
+
+    // Calculate positions based on score
+    // Positive score → move closer (decrease separation)
+    // Negative score → move apart (increase separation)
+    const boyPosition = minSeparation + (maxSeparation - minSeparation) * (1 - normalizedScore);
+    const girlPosition = minSeparation + (maxSeparation - minSeparation) * (1 - normalizedScore);
+
+    // Apply positions
+    this.characterBoy.style.left = `${boyPosition}%`;
+    this.characterGirl.style.right = `${girlPosition}%`;
+
+    // Update character images based on score sentiment
+    if (score > 0) {
+      this.characterBoy.src = 'assets/boy_positive.png';
+      this.characterGirl.src = 'assets/girl_positive.png';
+    } else if (score < 0) {
+      this.characterBoy.src = 'assets/boy_negative.png';
+      this.characterGirl.src = 'assets/girl_negative.png';
+    } else {
+      // Neutral - use positive images
+      this.characterBoy.src = 'assets/boy_positive.png';
+      this.characterGirl.src = 'assets/girl_positive.png';
+    }
+  }
+
   // ── Win / Lose ────────────────────────────────────────────────────
 
   showWin(score) {
@@ -242,3 +308,5 @@ export class UIManager {
     }
   }
 }
+
+
