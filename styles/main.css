@@ -276,7 +276,8 @@ html, body {
   flex: 1;
   position: relative;
   width: 100%;
-  overflow: hidden;
+  overflow: visible;   /* allow canvas to extend into bins area below */
+  z-index: 6;          /* render canvas above #bins-area siblings */
 }
 
 #game-canvas {
@@ -304,7 +305,7 @@ html, body {
 .bin {
   position: absolute;
   bottom: 80px;
-  width: 40%;
+  width: 30%;
   height: 150%;
   display: flex;
   flex-direction: column;
@@ -320,11 +321,12 @@ html, body {
   width: 92%;
   height: 100%;
   overflow: hidden;
-  /* Texture image */
+  /* Texture image - OPAQUE background */
   background-image: url('../assets/bin-texture.png');
   background-size: 100% 160%;
   background-position: center 30%;
   background-repeat: no-repeat;
+  background-color: rgba(80, 80, 80, 1); /* Opaque gray background */
   /*
    * mask-image clips the ENTIRE element — including tints and overlays —
    * to only the opaque pixels of the PNG. Transparent areas stay transparent.
@@ -672,4 +674,39 @@ html, body {
   0%   { transform: scale(0.8); }
   60%  { transform: scale(1.2); }
   100% { transform: scale(1); }
+}
+
+/* ── CHARACTERS MOVEMENT AREA ── */
+#characters-area {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  width: 100%;
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.character {
+  position: absolute;
+  bottom: 5px;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  transition: left 0.6s cubic-bezier(.34,1.56,.64,1), right 0.6s cubic-bezier(.34,1.56,.64,1);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+  z-index: 4;
+}
+
+#character-boy {
+  left: 0%;
+}
+
+#character-girl {
+  right: 0%;
 }
